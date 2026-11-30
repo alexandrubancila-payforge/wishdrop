@@ -427,16 +427,10 @@ const shareInfo = {
         let lastFetched = "";
         let fetching = false;
         const looksLikeUrl = (v) => /^https?:\/\/\S+\.\S+/i.test(v);
-        const isAmazon = (v) => /^https?:\/\/(www\.)?amazon\.(com|de|co\.uk|fr|it|es|ca|co\.jp)/i.test(v);
 
         async function runAutofill() {
           const url = urlInput.value.trim();
           if (fetching || !looksLikeUrl(url) || url === lastFetched) return;
-          if (isAmazon(url)) {
-            lastFetched = url;
-            showHint(M.amazon);
-            return;
-          }
           lastFetched = url;
           fetching = true;
           clearError();

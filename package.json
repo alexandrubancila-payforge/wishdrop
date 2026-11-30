@@ -8,7 +8,8 @@
     "preview": "astro build && wrangler dev",
     "db:local": "wrangler d1 execute DB --local --file=_recovered/wishdrop-db.sql",
     "deploy": "astro build && wrangler deploy",
-    "test:layout": "node tests/visual/layout.mjs http://localhost:4400"
+    "test:layout": "node tests/visual/layout.mjs http://localhost:4400",
+    "test:scrape": "npx tsx --test tests/unit/product-page.test.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
