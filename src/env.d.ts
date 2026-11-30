@@ -31,6 +31,8 @@ declare namespace Cloudflare {
     VAPID_PRIVATE_JWK?: string;
     /** Broad request limit (lib/limits.ts). */
     WRITE_LIMIT?: RateLimit;
+    /** Microlink key for links our server can't read (lib/link-preview.ts). Optional. */
+    MICROLINK_API_KEY?: string;
     /** Weekly copy of the photos (src/worker.ts). */
     BACKUP_BUCKET?: R2Bucket;
   }

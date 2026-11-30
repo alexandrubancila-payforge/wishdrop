@@ -127,7 +127,7 @@ export function cleanTitle(raw: string | null, host: string) {
 }
 
 /** Pictures that are not the product: logos, icons, pixels, placeholders. */
-const SKIP_IMAGE =
+export const SKIP_IMAGE =
   /^data:|\.svg(\?|$)|\b(logo|icon|favicon|sprite|placeholder|spacer|blank|pixel|loader|loading|spinner|badge|flag|payment|banner|avatar|transparent)\b|attachment_blank|1x1|\/(fb|facebook|tracking)\//i;
 /** Words in a picture's address or attributes that point at the product photo. */
 const PRODUCT_HINT = /product|goods|catalog|zoom|gallery|large|big|main|hero|slide|swiper|packshot|item|media\/catalog|\/p\/|storage|uploads|images\/products/i;

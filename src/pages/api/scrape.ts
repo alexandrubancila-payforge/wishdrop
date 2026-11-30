@@ -1,6 +1,7 @@
 /**
  * Auto-fill from a product link: fetch the page, find the product photo, name and
- * price (Open Graph, JSON-LD, microdata), copy the photo into R2.
+ * price (Open Graph, JSON-LD, microdata), copy the photo into R2. When the shop
+ * refuses us or no photo comes out, Microlink reads the page instead (lib/link-preview.ts).
  *
  * Responses: { image_key, image_url, price, title } — image_key/title null when not found;
  * 400 { error: "amazon_blocked" } for Amazon; 422 { error: "blocked" } when the
@@ -10,7 +11,9 @@ import type { APIRoute } from "astro";
 import { fail, json, readJson, requireUser } from "@/lib/http";
 import { imageUrl, isImageType, putImage } from "@/lib/storage";
 import { checkImage, flagPhoto, MAX_CHECK_BYTES } from "@/lib/moderation";
-import { fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
+import { cleanTitle, fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
+import { linkPreview } from "@/lib/link-preview";
+import { env } from "cloudflare:workers";
 
 const MAX_IMAGE = 8 * 1024 * 1024;
 
@@ -33,9 +36,9 @@ export const POST: APIRoute = async (ctx) => {
   const meta = got.html ? parseProduct(got.html, host, got.url) : { images: [] as string[], price: null, title: null };
   // Photos in the links themselves come first when the page is closed to us (Temu share links).
   const candidates = [...new Set([...meta.images, ...imagesFromUrls(got.hops)])];
-  if (!got.html && !candidates.length) return fail(isAmazon(got.url) ? "amazon_blocked" : "blocked", isAmazon(got.url) ? 400 : 422);
 
   let image_key: string | null = null;
+  let title = meta.title;
   // The first photo that downloads and passes the check; a few tries at most.
   for (const src of candidates.slice(0, 4)) {
     try {
@@ -43,8 +46,24 @@ export const POST: APIRoute = async (ctx) => {
       break;
     } catch {}
   }
-  if (!image_key && !meta.title && isAmazon(got.url)) return fail("amazon_blocked", 400);
-  return json({ image_key, image_url: image_key ? imageUrl(image_key) : null, price: meta.price, title: meta.title });
+
+  // No photo yet: let Microlink open the page in a real browser.
+  if (!image_key) {
+    const preview = await linkPreview(got.url, env.MICROLINK_API_KEY);
+    if (preview) {
+      title ??= cleanTitle(preview.title, host);
+      if (preview.image) {
+        try {
+          image_key = await copyImage(preview.image, got.url, user.id, ctx.url.origin);
+        } catch {}
+      }
+    }
+  }
+
+  if (!image_key && !title && (!got.html || isAmazon(got.url))) {
+    return isAmazon(got.url) ? fail("amazon_blocked", 400) : fail("blocked", 422);
+  }
+  return json({ image_key, image_url: image_key ? imageUrl(image_key) : null, price: meta.price, title });
 };
 
 /** The page's product photo, stored as our own copy after the automatic check (a refused photo leaves the gift without one). */

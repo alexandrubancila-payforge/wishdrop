@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanTitle, imagesFromUrls, parseProduct } from "../../src/lib/product-page.ts";
+import { readAnswer } from "../../src/lib/link-preview.ts";
 
 const page = (body: string) => `<html><head><title>Shop</title></head><body>${body}</body></html>`;
 
@@ -61,4 +62,17 @@ test("photo carried in a share link (Temu, Google Images)", () => {
 test("a bare address is not a product name", () => {
   assert.equal(cleanTitle("makeup.md", "www.google.com"), null);
   assert.equal(cleanTitle("Lego Titanic 10294 | eMAG.ro", "www.emag.ro"), "Lego Titanic 10294");
+});
+
+test("Microlink answer: product photo and name", () => {
+  const p = readAnswer({ status: "success", data: { title: "Even&Odd Jumper", image: { url: "https://img01.ztat.net/a.jpg", width: 1800 } } });
+  assert.deepEqual(p, { image: "https://img01.ztat.net/a.jpg", title: "Even&Odd Jumper" });
+});
+
+test("Microlink answer: block pages, failures, placeholders and tiny logos give nothing useful", () => {
+  assert.equal(readAnswer({ status: "success", data: { title: "Access Denied", image: null } }), null);
+  assert.equal(readAnswer({ status: "success", data: { title: "Just a moment...", image: { url: "https://x.com/a.jpg" } } }), null);
+  assert.equal(readAnswer({ status: "fail" }), null);
+  assert.deepEqual(readAnswer({ status: "success", data: { title: "Ceas", image: { url: "https://s.md/logo.png", width: 64 } } }), { image: null, title: "Ceas" });
+  assert.deepEqual(readAnswer({ status: "success", data: { title: "Rochie", image: { url: "https://s-static.ak.fbcdn.net/images/devsite/attachment_blank.png" } } }), { image: null, title: "Rochie" });
 });
