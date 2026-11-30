@@ -31,6 +31,8 @@ declare namespace Cloudflare {
     VAPID_PRIVATE_JWK?: string;
     /** Broad request limit (lib/limits.ts). */
     WRITE_LIMIT?: RateLimit;
+    /** "APP_ID|APP_SECRET" of a Facebook app, for links shops won't show our server (lib/facebook-preview.ts). Optional. */
+    FB_APP_TOKEN?: string;
     /** Weekly copy of the photos (src/worker.ts). */
     BACKUP_BUCKET?: R2Bucket;
   }

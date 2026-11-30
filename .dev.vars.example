@@ -12,3 +12,6 @@ VAPID_PRIVATE_JWK=
 
 # Unconfirmed accounts are left out of search (wrangler.jsonc sets "true" for the live site).
 REQUIRE_EMAIL_VERIFICATION=false
+
+# Optional: "APP_ID|APP_SECRET" of a Facebook app, so Facebook reads links shops won't show us (lib/facebook-preview.ts).
+FB_APP_TOKEN=

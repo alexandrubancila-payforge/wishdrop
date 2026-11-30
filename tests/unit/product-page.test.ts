@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanTitle, imagesFromUrls, parseProduct } from "../../src/lib/product-page.ts";
+import { readAnswer } from "../../src/lib/facebook-preview.ts";
 
 const page = (body: string) => `<html><head><title>Shop</title></head><body>${body}</body></html>`;
 
@@ -61,4 +62,16 @@ test("photo carried in a share link (Temu, Google Images)", () => {
 test("a bare address is not a product name", () => {
   assert.equal(cleanTitle("makeup.md", "www.google.com"), null);
   assert.equal(cleanTitle("Lego Titanic 10294 | eMAG.ro", "www.emag.ro"), "Lego Titanic 10294");
+});
+
+test("Facebook preview: product photo and name", () => {
+  const p = readAnswer({ title: "Rabanne Million Gold For Her", image: [{ url: "https://media.douglas.de/medias/a.jpg", width: 1200 }] });
+  assert.deepEqual(p, { image: "https://media.douglas.de/medias/a.jpg", title: "Rabanne Million Gold For Her" });
+});
+
+test("Facebook preview: errors, block pages, placeholders and tiny logos give nothing useful", () => {
+  assert.equal(readAnswer({ error: { message: "Invalid OAuth access token" } }), null);
+  assert.equal(readAnswer({ title: "Access Denied", image: [] }), null);
+  assert.deepEqual(readAnswer({ title: "Ceas", image: [{ url: "https://s.md/logo.png", width: 64 }] }), { image: null, title: "Ceas" });
+  assert.deepEqual(readAnswer({ title: "Rochie", image: [{ url: "https://s-static.ak.fbcdn.net/images/devsite/attachment_blank.png" }] }), { image: null, title: "Rochie" });
 });

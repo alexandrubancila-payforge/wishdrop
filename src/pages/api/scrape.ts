@@ -1,6 +1,8 @@
 /**
  * Auto-fill from a product link: fetch the page, find the product photo, name and
- * price (Open Graph, JSON-LD, microdata), copy the photo into R2.
+ * price (Open Graph, JSON-LD, microdata), copy the photo into R2. When the shop
+ * refuses us or no photo comes out, Facebook's link-preview robot reads the page
+ * instead (lib/facebook-preview.ts), as it does for links shared on Facebook.
  *
  * Responses: { image_key, image_url, price, title } — image_key/title null when not found;
  * 400 { error: "amazon_blocked" } for Amazon; 422 { error: "blocked" } when the
@@ -10,7 +12,9 @@ import type { APIRoute } from "astro";
 import { fail, json, readJson, requireUser } from "@/lib/http";
 import { imageUrl, isImageType, putImage } from "@/lib/storage";
 import { checkImage, flagPhoto, MAX_CHECK_BYTES } from "@/lib/moderation";
-import { fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
+import { cleanTitle, fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
+import { facebookPreview } from "@/lib/facebook-preview";
+import { env } from "cloudflare:workers";
 
 const MAX_IMAGE = 8 * 1024 * 1024;
 
@@ -35,13 +39,26 @@ export const POST: APIRoute = async (ctx) => {
   const candidates = [...new Set([...meta.images, ...imagesFromUrls(got.hops)])];
 
   let image_key: string | null = null;
-  const title = meta.title;
+  let title = meta.title;
   // The first photo that downloads and passes the check; a few tries at most.
   for (const src of candidates.slice(0, 4)) {
     try {
       image_key = await copyImage(src, got.url, user.id, ctx.url.origin);
       break;
     } catch {}
+  }
+
+  // No photo yet: ask Facebook's preview robot, which shops let in.
+  if (!image_key) {
+    const preview = await facebookPreview(got.url, env.FB_APP_TOKEN);
+    if (preview) {
+      title ??= cleanTitle(preview.title, host);
+      if (preview.image) {
+        try {
+          image_key = await copyImage(preview.image, got.url, user.id, ctx.url.origin);
+        } catch {}
+      }
+    }
   }
 
   if (!image_key && !title && (!got.html || isAmazon(got.url))) {
