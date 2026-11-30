@@ -886,3 +886,23 @@ body.nav-wait main {
 body.nav-wait {
   cursor: progress;
 }
+
+/* The X that takes the photo off a gift form, over the photo's top right corner. */
+.photo-remove {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  z-index: 1;
+  display: grid;
+  height: 2.25rem;
+  width: 2.25rem;
+  place-items: center;
+  border-radius: 9999px;
+  background: rgb(43 36 51 / 0.6);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgb(43 36 51 / 0.2);
+  transition: background-color 0.15s, transform 0.15s;
+}
+.photo-remove:hover { background: rgb(225 29 72 / 0.9); transform: scale(1.06); }
+.photo-remove.hidden { display: none; }

@@ -308,9 +308,10 @@ const shareInfo = {
           <label class="block text-sm font-semibold text-ink">
             {t("image")} <span class="font-normal text-ink-soft">{t("optional")}</span>
           </label>
+          <div class="relative mt-1">
           <label
             for="item-image"
-            class="relative mt-1 flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-sand text-center text-sm text-ink-soft transition hover:border-accent-300 hover:bg-accent-50"
+            class="relative flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-sand text-center text-sm text-ink-soft transition hover:border-accent-300 hover:bg-accent-50"
           >
             <img data-preview class="hidden h-full w-full object-contain" alt="" />
             <!-- Pulses over the box while the link auto-fill looks for a photo. -->
@@ -326,6 +327,10 @@ const shareInfo = {
               <span class="mt-1 hidden text-xs font-semibold text-accent-700 sm:block">{t("dropHint")}</span>
             </span>
           </label>
+          <button type="button" id="item-remove-image" class="photo-remove hidden" aria-label={t("removePhoto")} title={t("removePhoto")}>
+            <Icon name="x" weight="bold" class="h-4 w-4" />
+          </button>
+          </div>
           <input id="item-image" name="image" type="file" accept="image/*" class="hidden" />
         </div>
 
@@ -418,11 +423,23 @@ const shareInfo = {
           errorEl.className = "mt-3 hidden text-sm font-medium text-rose-600";
           errorEl.textContent = "";
         }
+        const removeBtn = document.getElementById("item-remove-image");
         function setPreview(src) {
           preview.src = src;
           preview.classList.remove("hidden");
           placeholder.classList.add("hidden");
+          removeBtn.classList.remove("hidden");
         }
+        // The X on the photo: back to no photo (a found one, a chosen one or a pasted one).
+        removeBtn.addEventListener("click", () => {
+          scrapedImageKey = null;
+          fileInput.value = "";
+          preview.removeAttribute("src");
+          preview.classList.add("hidden");
+          placeholder.classList.remove("hidden");
+          removeBtn.classList.add("hidden");
+          clearError();
+        });
 
         let lastFetched = "";
         let fetching = false;
@@ -940,9 +957,10 @@ const shareInfo = {
         <label class="block text-sm font-semibold text-ink">
           {t("image")} <span class="font-normal text-ink-soft">{t("optional")}</span>
         </label>
+        <div class="relative mt-1">
         <label
           for="edit-image"
-          class="mt-1 flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-sand text-center text-sm text-ink-soft transition hover:border-accent-300 hover:bg-accent-50"
+          class="flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-sand text-center text-sm text-ink-soft transition hover:border-accent-300 hover:bg-accent-50"
         >
           <img id="edit-preview" class="hidden h-full w-full object-contain" alt="" />
           <span id="edit-preview-ph" class="px-4">
@@ -954,8 +972,11 @@ const shareInfo = {
             <span class="mt-1 hidden text-xs font-semibold text-accent-700 sm:block">{t("dropHint")}</span>
           </span>
         </label>
+        <button type="button" id="edit-remove-image" class="photo-remove hidden" aria-label={t("removePhoto")} title={t("removePhoto")}>
+          <Icon name="x" weight="bold" class="h-4 w-4" />
+        </button>
+        </div>
         <input id="edit-image" type="file" accept="image/*" class="hidden" />
-        <button type="button" id="edit-remove-image" class="mt-1.5 hidden text-xs font-semibold text-rose-600 hover:underline">{t("removePhoto")}</button>
       </div>
       <div class="mt-4">
         <label for="edit-title" class="block text-sm font-semibold text-ink">
