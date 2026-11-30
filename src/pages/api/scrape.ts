@@ -1,7 +1,6 @@
 /**
  * Auto-fill from a product link: fetch the page, find the product photo, name and
- * price (Open Graph, JSON-LD, microdata), copy the photo into R2. When the shop
- * refuses us or no photo comes out, Microlink reads the page instead (lib/link-preview.ts).
+ * price (Open Graph, JSON-LD, microdata), copy the photo into R2.
  *
  * Responses: { image_key, image_url, price, title } — image_key/title null when not found;
  * 400 { error: "amazon_blocked" } for Amazon; 422 { error: "blocked" } when the
@@ -11,9 +10,7 @@ import type { APIRoute } from "astro";
 import { fail, json, readJson, requireUser } from "@/lib/http";
 import { imageUrl, isImageType, putImage } from "@/lib/storage";
 import { checkImage, flagPhoto, MAX_CHECK_BYTES } from "@/lib/moderation";
-import { cleanTitle, fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
-import { linkPreview } from "@/lib/link-preview";
-import { env } from "cloudflare:workers";
+import { fetchPage, imagesFromUrls, parseProduct, UA } from "@/lib/product-page";
 
 const MAX_IMAGE = 8 * 1024 * 1024;
 
@@ -38,26 +35,13 @@ export const POST: APIRoute = async (ctx) => {
   const candidates = [...new Set([...meta.images, ...imagesFromUrls(got.hops)])];
 
   let image_key: string | null = null;
-  let title = meta.title;
+  const title = meta.title;
   // The first photo that downloads and passes the check; a few tries at most.
   for (const src of candidates.slice(0, 4)) {
     try {
       image_key = await copyImage(src, got.url, user.id, ctx.url.origin);
       break;
     } catch {}
-  }
-
-  // No photo yet: let Microlink open the page in a real browser.
-  if (!image_key) {
-    const preview = await linkPreview(got.url, env.MICROLINK_API_KEY);
-    if (preview) {
-      title ??= cleanTitle(preview.title, host);
-      if (preview.image) {
-        try {
-          image_key = await copyImage(preview.image, got.url, user.id, ctx.url.origin);
-        } catch {}
-      }
-    }
   }
 
   if (!image_key && !title && (!got.html || isAmazon(got.url))) {

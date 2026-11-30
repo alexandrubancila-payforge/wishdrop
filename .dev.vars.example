@@ -12,6 +12,3 @@ VAPID_PRIVATE_JWK=
 
 # Unconfirmed accounts are left out of search (wrangler.jsonc sets "true" for the live site).
 REQUIRE_EMAIL_VERIFICATION=false
-
-# Optional: Microlink key for links the shop won't show our server (lib/link-preview.ts).
-MICROLINK_API_KEY=
