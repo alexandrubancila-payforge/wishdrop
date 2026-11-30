@@ -50,11 +50,11 @@ const stats = [
   title={t("profile.title", { name: owner.name || owner.username, username: owner.username })}
   description={t("profile.description", { name: owner.name || `@${owner.username}` })}
   noindex={!!owner.is_private}
-  mainClass="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10"
+  mainClass="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
 >
-  <!-- Profile header -->
-  <section class="card relative px-5 pt-16 text-center sm:px-8 sm:pt-20">
-    <div class="absolute inset-x-0 top-0 h-28 overflow-hidden rounded-t-[inherit] sm:h-32">
+  <!-- Profile header: centered on phones; on desktop the photo sits left of the name, under a taller cover. -->
+  <section class="card relative px-5 pt-16 text-center sm:px-8 sm:pt-20 lg:px-10 lg:pt-52 lg:text-left">
+    <div class="absolute inset-x-0 top-0 h-28 overflow-hidden rounded-t-[inherit] sm:h-32 lg:h-48">
       <CoverPhoto url={owner.cover_url} editable={rel === "self"} />
     </div>
     <button
@@ -102,10 +102,12 @@ const stats = [
       )
     }
 
-    <div class="relative mx-auto w-fit rounded-full ring-4 ring-white">
-      <Avatar user={owner} size={96} class="h-24 w-24" alt={name} />
+    <div class="lg:flex lg:items-start lg:gap-6">
+    <div class="relative mx-auto w-fit shrink-0 rounded-full ring-4 ring-white lg:mx-0 lg:-mt-24">
+      <Avatar user={owner} size={144} class="h-24 w-24 lg:h-36 lg:w-36" alt={name} />
     </div>
-    <h1 class="mt-5 flex items-center justify-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+    <div class="min-w-0 lg:flex-1 lg:pt-1">
+    <h1 class="mt-5 flex items-center justify-center gap-2 lg:mt-0 lg:justify-start text-2xl font-extrabold tracking-tight sm:text-3xl">
       <span class="truncate">{owner.name || `@${owner.username}`}</span>
       {
         !!owner.is_private && (
@@ -124,9 +126,10 @@ const stats = [
         </p>
       )
     }
-    {owner.bio && <p class="mx-auto mt-3 max-w-xl whitespace-pre-line text-ink">{owner.bio}</p>}
+    {owner.bio && <p class="mx-auto mt-3 max-w-xl whitespace-pre-line text-ink lg:mx-0 lg:max-w-2xl">{owner.bio}</p>}
+    </div>
 
-    <div class="mt-5 flex justify-center">
+    <div class="mt-5 flex shrink-0 justify-center lg:mt-1">
       {
         rel === "self" ? (
           <a href={href("/settings")} class="btn btn-ghost !px-5 !py-2.5 text-sm">
@@ -138,13 +141,14 @@ const stats = [
         )
       }
     </div>
+    </div>
 
-    <nav class="-mx-5 mt-6 flex justify-around border-t border-line px-2 sm:-mx-8">
+    <nav class="-mx-5 mt-6 flex justify-around border-t border-line px-2 sm:-mx-8 lg:-mx-10 lg:mt-8 lg:justify-start lg:gap-4 lg:px-6">
       {
         stats.map((s) => {
           const Tag = s.link ? "a" : "span";
           return (
-            <Tag href={s.link} aria-current={s.current ? "page" : undefined} class="tab flex items-baseline gap-1.5 !px-1 sm:!px-3">
+            <Tag href={s.link} aria-current={s.current ? "page" : undefined} class="tab flex items-baseline gap-1.5 !px-1 sm:!px-3 lg:!px-4">
               <span>{s.label}</span>
               <span class="font-extrabold text-ink">{s.n}</span>
             </Tag>
@@ -183,7 +187,7 @@ const stats = [
         {rel === "self" && <a href={href("/dashboard")} class="btn btn-primary mt-5 !py-3 text-sm">{t("profile.myLists")}</a>}
       </div>
     ) : (
-      <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:mt-8 lg:grid-cols-4 lg:gap-6">
         {lists.map((list) => <ProfileListCard list={list} showVisibility={rel === "self"} />)}
       </ul>
     )

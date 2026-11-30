@@ -906,3 +906,35 @@ body.nav-wait {
 }
 .photo-remove:hover { background: rgb(225 29 72 / 0.9); transform: scale(1.06); }
 .photo-remove.hidden { display: none; }
+
+/* People (search, followers, requests): one card of rows on phones, a grid of
+   small cards on desktop. Unlayered so it wins over the rows' own padding. */
+.people-list {
+  background: #fff;
+  border: 1px solid rgb(241 231 227 / 0.7);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  padding: 0 1.25rem;
+}
+.people-list > li + li { border-top: 1px solid var(--color-line); }
+@media (min-width: 64rem) {
+  .people-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .people-list > li,
+  .people-list > li + li {
+    background: #fff;
+    border: 1px solid rgb(241 231 227 / 0.7);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-soft);
+    padding: 0.875rem 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .people-list > li:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+}

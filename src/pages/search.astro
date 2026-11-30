@@ -35,7 +35,7 @@ const profileUrl = user?.username ? `${Astro.url.origin}/@${user.username}` : nu
 const firstWord = (s: string) => (s.startsWith("@") ? s : s.trim().split(/\s+/)[0]);
 ---
 
-<Layout title={`${t("search.title")} — WishDrop`} noindex mainClass="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+<Layout title={`${t("search.title")} — WishDrop`} noindex mainClass="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
   <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("search.heading")}</h1>
   <p class="mt-1 text-ink-soft">{t("search.intro")}</p>
 
@@ -103,7 +103,7 @@ const firstWord = (s: string) => (s.startsWith("@") ? s : s.trim().split(/\s+/)[
       suggestions.length > 0 && (
         <section class="mt-8">
           <h2 class="text-lg font-extrabold">{t("suggest.title")}</h2>
-          <ul class="card mt-3 divide-y divide-line px-5">
+          <ul class="people-list mt-3">
             {suggestions.map((p) => (
               <PersonRow person={p} meta={p.via ? t("suggest.via", { name: firstWord(p.via) }) : tFeed("lists", { n: p.lists })}>
                 <FollowButton username={p.username} relation="none" isPrivate={!!p.is_private} size="sm" />
@@ -117,7 +117,7 @@ const firstWord = (s: string) => (s.startsWith("@") ? s : s.trim().split(/\s+/)[
 
   <!-- Shown in #search-results while a search is loading. -->
   <template id="search-skeleton">
-    <ul class="card mt-8 divide-y divide-line px-5" aria-hidden="true">
+    <ul class="people-list mt-8" aria-hidden="true">
       {
         [62, 48, 55].map((w) => (
           <li class="flex items-center gap-3 py-3.5">
@@ -146,7 +146,7 @@ const firstWord = (s: string) => (s.startsWith("@") ? s : s.trim().split(/\s+/)[
         </div>
       ) : (
         results.length > 0 && (
-          <ul class="card mt-6 divide-y divide-line px-5">
+          <ul class="people-list mt-6">
             {results.map((p) => (
               <PersonRow person={p} meta={plural(t, lang, "search.followers", p.followers)}>
                 <FollowButton username={p.username!} relation={relTo(p.id)} isPrivate={!!p.is_private} size="sm" />

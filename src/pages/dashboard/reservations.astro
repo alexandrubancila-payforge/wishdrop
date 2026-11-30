@@ -25,7 +25,7 @@ const domain = (url: string | null) => {
 };
 ---
 
-<Layout title={t("title")} noindex mainClass="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+<Layout title={t("title")} noindex mainClass="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
   <header class="flex items-center gap-3">
     <a
       href={localePath(lang, "/dashboard")}
@@ -52,13 +52,13 @@ const domain = (url: string | null) => {
         </a>
       </div>
     ) : (
-      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4">
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:gap-5">
         {items.map((item) => {
           const img = imageUrl(item.image_key);
           const host = domain(item.product_url);
           const owner = { name: item.owner_name, email: item.owner_email, avatar_url: item.owner_avatar };
           return (
-            <li class="card flex min-w-0 gap-4 p-2.5 sm:p-3">
+            <li class="card flex min-w-0 gap-4 p-2.5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-3">
               <div class="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-accent-50 sm:h-32 sm:w-32">
                 {img ? (
                   <img src={img} alt={item.title ?? ""} loading="lazy" class="h-full w-full object-cover" />

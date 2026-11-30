@@ -36,7 +36,7 @@ const title = kind === "followers" ? t("people.followers") : t("people.following
 const canRemove = kind === "followers" && rel === "self";
 ---
 
-<Layout title={`${title} · @${owner.username} — WishDrop`} noindex mainClass="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+<Layout title={`${title} · @${owner.username} — WishDrop`} noindex mainClass="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
   <a href={localePath(lang, `/@${owner.username}`)} class="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-accent-700">
     <Icon name="caret-left" weight="bold" class="h-4 w-4" />
     {t("people.back").replace(/^←\s*/, "")}
@@ -67,7 +67,7 @@ const canRemove = kind === "followers" && rel === "self";
         <p class="mt-4 text-sm text-ink-soft">{t("people.empty")}</p>
       </div>
     ) : (
-      <ul class="card mt-6 divide-y divide-line px-5">
+      <ul class="people-list mt-6">
         {people.map((p) => (
           <PersonRow person={p}>
             {canRemove ? (

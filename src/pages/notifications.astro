@@ -12,14 +12,22 @@ import FollowButton from "@/components/social/FollowButton.astro";
 import { localePath, makeT } from "@/lib/i18n";
 import common from "@/i18n/common";
 import strings from "@/i18n/notifications";
+import social from "@/i18n/social";
 import { actorName, listNotifications, markAllRead, notificationUrl, sentenceTemplate, type NotificationRow } from "@/lib/notifications";
 import { imageUrl } from "@/lib/storage";
 import { env } from "cloudflare:workers";
 
 const { lang } = Astro.locals;
 const user = Astro.locals.user!;
-const t = makeT(lang, common, strings);
+const t = makeT(lang, common, social, strings);
 const href = (p: string) => localePath(lang, p);
+// Desktop side panel: where people usually go next from here.
+const shortcuts = [
+  { href: href("/search"), icon: "magnifying-glass", label: t("findFriends"), tint: "bg-accent-100 text-accent-600" },
+  { href: href("/requests"), icon: "user-plus", label: t("requests.title"), tint: "bg-lav text-lav-ink" },
+  { href: href("/dashboard/reservations"), icon: "hand-heart", label: t("nav.myReservations"), tint: "bg-mint text-mint-ink" },
+  { href: href("/dashboard"), icon: "gift", label: t("nav.myLists"), tint: "bg-sun text-sun-ink" },
+] as const;
 
 const items = await listNotifications(user.id);
 await markAllRead(user.id);
@@ -59,7 +67,7 @@ const sections = [
 ].filter((s) => s.rows.length);
 ---
 
-<Layout title={`${t("title")} — WishDrop`} noindex mainClass="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+<Layout title={`${t("title")} — WishDrop`} noindex mainClass="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
   <h1 class="flex items-center gap-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
     <span class="grid h-12 w-12 place-items-center rounded-2xl bg-accent-100 text-accent-600">
       <Icon name="bell" class="h-6 w-6" />
@@ -67,9 +75,12 @@ const sections = [
     {t("title")}
   </h1>
 
+  <!-- Phones: the phone-notifications card, then the list. Desktop: the list, with a side panel. -->
+  <div class="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
+  <aside class="space-y-4 empty:hidden lg:sticky lg:top-24 lg:order-last">
   {
     vapidKey && (
-      <section id="push-card" class="card mt-6 hidden items-center gap-3 p-4" data-key={vapidKey} data-lang={lang} data-l-enable={t("push.enable")} data-l-disable={t("push.disable")} data-l-fail={t("push.fail")}>
+      <section id="push-card" class="card hidden flex-wrap items-center gap-3 p-4" data-key={vapidKey} data-lang={lang} data-l-enable={t("push.enable")} data-l-disable={t("push.disable")} data-l-fail={t("push.fail")}>
         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-mint text-mint-ink">
           <Icon name="device-mobile" class="h-5 w-5" />
         </span>
@@ -81,14 +92,30 @@ const sections = [
           </p>
           <p class="mt-1 hidden text-xs font-medium text-sun-ink" data-push-note data-denied={t("push.denied")} data-unsupported={t("push.unsupported")} data-ios={t("push.ios")}></p>
         </div>
-        <button type="button" class="btn btn-primary shrink-0 !px-4 !py-2.5 text-sm" data-push-btn>{t("push.enable")}</button>
+        <button type="button" class="btn btn-primary shrink-0 !px-4 !py-2.5 text-sm lg:w-full" data-push-btn>{t("push.enable")}</button>
       </section>
     )
   }
+  <nav class="card hidden p-2 lg:block" aria-label={t("nav.navigation")}>
+    {
+      shortcuts.map((s) => (
+        <a href={s.href} class="group flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-semibold text-ink transition hover:bg-sand">
+          <span class:list={["grid h-9 w-9 shrink-0 place-items-center rounded-xl", s.tint]}>
+            <Icon name={s.icon} class="h-[1.125rem] w-[1.125rem]" />
+          </span>
+          <span class="min-w-0 flex-1 truncate">{s.label}</span>
+          <Icon name="caret-right" weight="bold" class="h-4 w-4 text-ink-soft transition group-hover:translate-x-0.5" />
+        </a>
+      ))
+    }
+  </nav>
+  </aside>
+
+  <div class="min-w-0">
 
   {
     items.length === 0 ? (
-      <div class="card mt-8 flex flex-col items-center px-6 py-12 text-center">
+      <div class="card flex flex-col items-center px-6 py-12 text-center">
         <span class="grid h-16 w-16 place-items-center rounded-3xl bg-lav text-lav-ink">
           <Icon name="bell" class="h-8 w-8" />
         </span>
@@ -101,7 +128,7 @@ const sections = [
       </div>
     ) : (
       sections.map((section) => (
-        <section class="mt-8">
+        <section class="mt-8 first:mt-0">
           <h2 class="px-1 text-sm font-extrabold uppercase tracking-wide text-ink-soft">{section.title}</h2>
           <ul class="card mt-3 divide-y divide-line px-4 sm:px-5" data-notifications>
             {section.rows.map((n) => {
@@ -153,6 +180,8 @@ const sections = [
       ))
     )
   }
+  </div>
+  </div>
 
   <script>
     import "@/scripts/push";

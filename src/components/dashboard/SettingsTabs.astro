@@ -1,5 +1,8 @@
 ---
-/** "Account settings" heading + the Profile · Password · Account tabs. */
+/**
+ * The settings pages' frame: "Account settings" heading + the Profile · Password ·
+ * Account tabs, with the page in the slot. Phones: tabs on top. Desktop: a side menu.
+ */
 import { makeT, localePath } from "@/lib/i18n";
 import strings from "@/i18n/settings";
 import Icon from "@/components/Icon.astro";
@@ -17,21 +20,28 @@ const tabs = [
 ] as const;
 ---
 
-<h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("heading")}</h1>
-<nav class="mt-5 grid grid-cols-3 gap-1 rounded-full border border-line bg-white p-1 text-sm font-semibold shadow-soft">
-  {
-    tabs.map((tab) => (
-      <a
-        href={tab.href}
-        aria-current={tab.key === active ? "page" : undefined}
-        class:list={[
-          "flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center transition",
-          tab.key === active ? "bg-accent-100 text-accent-700" : "text-ink-soft hover:bg-accent-50 hover:text-ink",
-        ]}
-      >
-        <Icon name={tab.icon} weight={tab.key === active ? "fill" : "regular"} class="h-4 w-4 shrink-0" />
-        <span class="truncate">{tab.label}</span>
-      </a>
-    ))
-  }
-</nav>
+<div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+  <aside class="mx-auto max-w-xl lg:sticky lg:top-24 lg:mx-0 lg:max-w-none">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-3xl">{t("heading")}</h1>
+    <nav class="mt-5 grid grid-cols-3 gap-1 rounded-full border border-line bg-white p-1 text-sm font-semibold shadow-soft lg:grid-cols-1 lg:rounded-3xl lg:p-1.5">
+      {
+        tabs.map((tab) => (
+          <a
+            href={tab.href}
+            aria-current={tab.key === active ? "page" : undefined}
+            class:list={[
+              "flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center transition lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-3.5 lg:py-3 lg:text-left",
+              tab.key === active ? "bg-accent-100 text-accent-700" : "text-ink-soft hover:bg-accent-50 hover:text-ink",
+            ]}
+          >
+            <Icon name={tab.icon} weight={tab.key === active ? "fill" : "regular"} class="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
+            <span class="truncate">{tab.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </aside>
+  <div class="mx-auto min-w-0 max-w-2xl lg:mx-0 lg:max-w-none lg:[&>:first-child]:!mt-0">
+    <slot />
+  </div>
+</div>

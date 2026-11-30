@@ -14,7 +14,7 @@ const t = makeT(lang, common, social);
 const requests = await followersOf(user.id, "pending");
 ---
 
-<Layout title={`${t("requests.title")} — WishDrop`} noindex mainClass="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+<Layout title={`${t("requests.title")} — WishDrop`} noindex mainClass="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
   <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("requests.title")}</h1>
   <p class="mt-1 text-ink-soft">{t("requests.intro")}</p>
 
@@ -27,7 +27,7 @@ const requests = await followersOf(user.id, "pending");
         <p class="mt-4 text-sm text-ink-soft">{t("requests.empty")}</p>
       </div>
     ) : (
-      <ul class="card mt-6 divide-y divide-line px-5">
+      <ul class="people-list mt-6">
         {requests.map((p) => (
           <PersonRow person={p}>
             <div class="flex gap-2" data-request={p.id} data-l-accepted={t("requests.accepted")} data-l-declined={t("requests.declined")}>

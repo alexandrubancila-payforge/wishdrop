@@ -18,8 +18,8 @@ const M = { deleteConfirm: t("js.deleteConfirm"), deleteFail: t("js.deleteFail")
 const R = { resend: t("js.resend"), sending: t("js.sending"), sent: t("js.sent"), error: t("js.error") };
 ---
 
-<Layout title={t("titleAccount")} noindex mainClass="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-10">
-  <SettingsTabs active="account" />
+<Layout title={t("titleAccount")} noindex mainClass="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+  <SettingsTabs active="account">
 
   <!-- Account info -->
   <section class="card mt-6 p-5 sm:p-6">
@@ -213,4 +213,5 @@ const R = { resend: t("js.resend"), sending: t("js.sending"), sent: t("js.sent")
       }, 4000);
     });
   </script>
+  </SettingsTabs>
 </Layout>
